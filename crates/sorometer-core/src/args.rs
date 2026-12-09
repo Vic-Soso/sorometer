@@ -59,7 +59,8 @@ fn number<T: std::str::FromStr>(ty: &'static str, value: &str) -> Result<T, ArgE
 fn magnitude256(value: &str) -> Option<[u8; 32]> {
     let digits = value.replace('_', "");
     if let Some(hex) = digits.strip_prefix("0x") {
-        if hex.is_empty() || hex.len() > 64 {
+        // Hex digits only: slicing below by byte offset needs ASCII.
+        if hex.is_empty() || hex.len() > 64 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
             return None;
         }
         let padded = format!("{hex:0>64}");
@@ -326,6 +327,8 @@ mod tests {
             "u256:-1".to_string(),
             "u256:".to_string(),
             "u256:12a".to_string(),
+            "u256:0xé".to_string(),
+            "u256:0xg1".to_string(),
             "i256:57896044618658097711785492504343953926634992332820282019728792003956564819968"
                 .to_string(),
             "i256:-57896044618658097711785492504343953926634992332820282019728792003956564819969"
